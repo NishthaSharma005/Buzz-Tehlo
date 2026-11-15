@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hotel | buzzTehlo</title>
+  <link rel="stylesheet" href="hotel.css" />
+</head>
+<body>
+    <header>
+        <nav>
+        <h4 class="logo">buzzTehlo</h4>
+        <ul class="nav-links">
+          <li><a href="home.html">Home</a></li>
+          <li><a href="book.html">Book</a></li>
+          <li><a href="hotel.html">Hotel</a></li>
+          <li><a href="discover.html">Discover</a></li>
+          <li><a href="community.html">Community</a></li>
+          <li><a href="specialdeals.html">Special Deals</a></li>
+          <li><a href="aboutus.html">About us</a></li>
+          <li><a href="contactus.html">Contact us</a></li>
+          <li><a href="login.html" class="btn login-btn">Login</a></li>
+          <li><a href="logout.html" class="btn logout-btn">Logout</a></li>
+        </ul>
+        </nav>
+    </header>
+  <!-- Hero / Search -->
+  <section class="hero">
+    <div class="container">
+      <h1>Find your perfect stay.</h1>
+      <p class="hero__subtitle">Handpicked hotels, verified reviews, and seamless booking—worldwide.</p>
+
+      <form class="searchbar" action="#" method="get">
+        <div class="field">
+          <label>Destination</label>
+          <input type="text" name="q" placeholder="Where to?" required />
+        </div>
+        <div class="field">
+          <label>Check-in</label>
+          <input type="date" name="checkin" required />
+        </div>
+        <div class="field">
+          <label>Check-out</label>
+          <input type="date" name="checkout" required />
+        </div>
+        <div class="field">
+          <label>Guests</label>
+          <select name="guests" required>
+            <option>1 guest</option>
+            <option>2 guests</option>
+            <option>3 guests</option>
+            <option>4+ guests</option>
+          </select>
+        </div>
+        <button class="btn btn--primary searchbar__submit" type="submit">Search</button>
+      </form>
+
+      <div class="filters">
+        <a href="#" class="chip">₹ Price</a>
+        <a href="#" class="chip">⭐ 4.0+</a>
+        <a href="#" class="chip">Free breakfast</a>
+        <a href="#" class="chip">Pool</a>
+        <a href="#" class="chip">Near beach</a>
+        <a href="#" class="chip">Pet friendly</a>
+        <a href="#" class="chip">Free cancellation</a>
+      </div>
+    </div>
+  </section>
+  <main class="container layout">
+    <aside class="side">
+      <div class="card side__card">
+        <h3>Explore</h3>
+        <div class="tabs">
+          <div class="tabs__content">
+            <section class="tab" id="t1">
+              <div class="map-skel">Map preview placeholder</div>
+              <p class="muted">Tip: zoom the map to find stays near landmarks.</p>
+            </section>
+            <section class="tab" id="t2">
+              <ul class="list">
+                <li><strong>City Center:</strong> close to sights & cafés.</li>
+                <li><strong>Beachfront:</strong> sunrise views & surf schools.</li>
+                <li><strong>Old Town:</strong> heritage lanes & food tours.</li>
+              </ul>
+            </section>
+            <section class="tab" id="t3">
+              <ul class="list">
+                <li>Book stays with free cancellation for flexibility.</li>
+                <li>Weekdays are often cheaper than weekends.</li>
+                <li>Check amenities: Wi-Fi speed, AC, parking.</li>
+              </ul>
+            </section>
+          </div>
+        </div>
+      </div>
+    </aside>
+    <section class="results">
+      <div class="results__header">
+        <h2>120+ stays found</h2>
+        <select class="sort">
+          <option>Sort: Recommended</option>
+          <option>Price: Low to High</option>
+          <option>Price: High to Low</option>
+          <option>Rating: High to Low</option>
+        </select>
+      </div>
+      <div class="grid">
+        <article class="hotel card">
+          <a class="hotel__img" href="#hotel-1">
+            <img src="https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?q=80&w=1200&auto=format&fit=crop" alt="Seaside Retreat Hotel" />
+            <span class="badge">Top Pick</span>
+          </a>
+          <div class="hotel__body">
+            <div class="hotel__title">
+              <h3>Seaside Retreat</h3>
+              <div class="rating">4.7</div>
+            </div>
+            <p class="muted">Beachfront • Free breakfast • Pool</p>
+            <div class="hotel__footer">
+              <div class="price"><span>₹</span>7,200 <small>/ night</small></div>
+              <a class="btn btn--primary" href="#book-h1">Book</a>
+            </div>
+          </div>
+        </article>
+        <article class="hotel card">
+          <a class="hotel__img" href="#hotel-2">
+            <img src="https://images.unsplash.com/photo-1507679799987-c73779587ccf?q=80&w=1200&auto=format&fit=crop" alt="City Lights Hotel" />
+            <span class="badge badge--green">Free Cancel</span>
+          </a>
+          <div class="hotel__body">
+            <div class="hotel__title">
+              <h3>City Lights Hotel</h3>
+              <div class="rating">4.5</div>
+            </div>
+            <p class="muted">City Center • Fast Wi-Fi • Gym</p>
+            <div class="hotel__footer">
+              <div class="price"><span>₹</span>5,600 <small>/ night</small></div>
+              <a class="btn btn--primary" href="#book-h2">Book</a>
+            </div>
+          </div>
+        </article>
+        <article class="hotel card">
+          <a class="hotel__img" href="#hotel-3">
+            <img src="https://images.unsplash.com/photo-1528909514045-2fa4ac7a08ba?q=80&w=1200&auto=format&fit=crop" alt="Highland Resort" />
+            <span class="badge badge--dark">Breakfast Included</span>
+          </a>
+          <div class="hotel__body">
+            <div class="hotel__title">
+              <h3>Highland Resort</h3>
+              <div class="rating">4.8</div>
+            </div>
+            <p class="muted">Mountain view • Spa • Fireplace</p>
+            <div class="hotel__footer">
+              <div class="price"><span>₹</span>8,450 <small>/ night</small></div>
+              <a class="btn btn--primary" href="#book-h3">Book</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+  <section id="hotel-1" class="sheet">
+    <a href="#" class="sheet__close" aria-label="Close">×</a>
+    <div class="sheet__content">
+      <h3>Seaside Retreat</h3>
+      <p>Wake up to ocean waves. Steps from the beach, rooftop pool, and all-day café.</p>
+      <ul class="amen">
+        <li>Pool</li><li>Breakfast</li><li>Free Wi-Fi</li><li>Parking</li>
+      </ul>
+      <a class="btn btn--primary" href="#book-h1">Book this stay</a>
+    </div>
+  </section>
+  <section id="hotel-2" class="sheet">
+    <a href="#" class="sheet__close" aria-label="Close">×</a>
+    <div class="sheet__content">
+      <h3>City Lights Hotel</h3>
+      <p>In the heart of downtown—cafés, museums, and metro at your doorstep.</p>
+      <ul class="amen">
+        <li>Gym</li><li>Restaurant</li><li>High-speed Wi-Fi</li><li>24/7 Desk</li>
+      </ul>
+      <a class="btn btn--primary" href="#book-h2">Book this stay</a>
+    </div>
+  </section>
+  <section id="hotel-3" class="sheet">
+    <a href="#" class="sheet__close" aria-label="Close">×</a>
+    <div class="sheet__content">
+      <h3>Highland Resort</h3>
+      <p>Cozy alpine rooms with spa access and starry-night terraces.</p>
+      <ul class="amen">
+        <li>Spa</li><li>Mountain View</li><li>Fireplace</li><li>Breakfast</li>
+      </ul>
+      <a class="btn btn--primary" href="#book-h3">Book this stay</a>
+    </div>
+  </section>
+  <div id="book-h1" class="modal">
+    <a href="#" class="modal__overlay" aria-label="Close"></a>
+    <div class="modal__card">
+      <h3>Book: Seaside Retreat</h3>
+      <form class="booking" action="#" method="post">
+        <div class="booking__row">
+          <label>Full Name</label>
+          <input type="text" required placeholder="Your name" />
+        </div>
+        <div class="booking__row">
+          <label>Email</label>
+          <input type="email" required placeholder="you@example.com" />
+        </div>
+        <div class="booking__grid">
+          <div>
+            <label>Check-in</label>
+            <input type="date" required />
+          </div>
+          <div>
+            <label>Check-out</label>
+            <input type="date" required />
+          </div>
+          <div>
+            <label>Guests</label>
+            <select required>
+              <option>1</option><option>2</option><option>3</option><option>4+</option>
+            </select>
+          </div>
+          <div>
+            <label>Rooms</label>
+            <select required>
+              <option>1</option><option>2</option><option>3</option>
+            </select>
+          </div>
+        </div>
+        <div class="booking__row">
+          <label>Special Requests</label>
+          <textarea rows="3" placeholder="Optional"></textarea>
+        </div>
+        <div class="booking__actions">
+          <a href="#" class="btn btn--ghost">Cancel</a>
+          <button class="btn btn--primary" type="submit">Confirm Booking</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <div id="book-h2" class="modal">
+    <a href="#" class="modal__overlay" aria-label="Close"></a>
+    <div class="modal__card">
+      <h3>Book: City Lights Hotel</h3>
+      <form class="booking" action="#" method="post">
+        <div class="booking__row">
+          <label>Full Name</label>
+          <input type="text" required />
+        </div>
+        <div class="booking__row">
+          <label>Email</label>
+          <input type="email" required />
+        </div>
+        <div class="booking__grid">
+          <div>
+            <label>Check-in</label>
+            <input type="date" required />
+          </div>
+          <div>
+            <label>Check-out</label>
+            <input type="date" required />
+          </div>
+          <div>
+            <label>Guests</label>
+            <select required>
+              <option>1</option><option>2</option><option>3</option><option>4+</option>
+            </select>
+          </div>
+          <div>
+            <label>Rooms</label>
+            <select required>
+              <option>1</option><option>2</option><option>3</option>
+            </select>
+          </div>
+        </div>
+        <div class="booking__actions">
+          <a href="#" class="btn btn--ghost">Cancel</a>
+          <button class="btn btn--primary" type="submit">Confirm Booking</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <div id="book-h3" class="modal">
+    <a href="#" class="modal__overlay" aria-label="Close"></a>
+    <div class="modal__card">
+      <h3>Book: Highland Resort</h3>
+      <form class="booking" action="#" method="post">
+        <div class="booking__row">
+          <label>Full Name</label>
+          <input type="text" required />
+        </div>
+        <div class="booking__row">
+          <label>Email</label>
+          <input type="email" required />
+        </div>
+        <div class="booking__grid">
+          <div>
+            <label>Check-in</label>
+            <input type="date" required />
+          </div>
+          <div>
+            <label>Check-out</label>
+            <input type="date" required />
+          </div>
+          <div>
+            <label>Guests</label>
+            <select required>
+              <option>1</option><option>2</option><option>3</option><option>4+</option>
+            </select>
+          </div>
+          <div>
+            <label>Rooms</label>
+            <select required>
+              <option>1</option><option>2</option><option>3</option>
+            </select>
+          </div>
+        </div>
+        <div class="booking__actions">
+          <a href="#" class="btn btn--ghost">Cancel</a>
+          <button class="btn btn--primary" type="submit">Confirm Booking</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <footer>
+    <p>&copy; 2025 buzzTehlo. All rights reserved.</p>
+    <div class="footer__links">
+        <a href="#">Terms</a>
+        <a href="#">Privacy</a>
+        <a href="#">Cookies</a>
+      </div>
+  </footer>
+  <script src="hotel.js"></script>
+</body>
+</html>

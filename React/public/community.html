@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Community | buzzTehlo</title>
+  <link rel="stylesheet" href="community.css" />
+</head>
+<body>
+  <header>
+    <nav>
+      <h4 class="logo">buzzTehlo</h4>
+      <ul class="nav-links">
+        <li><a href="home.html">Home</a></li>
+        <li><a href="book.html">Book</a></li>
+        <li><a href="hotel.html">Hotel</a></li>
+        <li><a href="discover.html">Discover</a></li>
+        <li><a href="community.html">Community</a></li>        
+        <li><a href="specialdeals.html">Special Deals</a></li>
+        <li><a href="aboutus.html">About us</a></li>
+        <li><a href="contactus.html">Contact us</a></li>
+        <li><a href="login.html" class="btn login-btn">Login</a></li>
+        <li><a href="logout.html" class="btn logout-btn">Logout</a></li>
+      </ul>
+    </nav>
+  </header>
+  <section class="community-main">
+    <h1>Join Our Travel Community</h1>
+    <p>Share your adventures and get inspired by others' journeys.</p>
+    <div class="story-container">
+      <div class="slideshow-container">
+        <h2>Traveler Stories</h2>
+        <div class="slideshow">
+          <div class="story-slide active">
+            <img src="./img/sara.jpg" alt="Sara from Canada" />
+            <div class="slide-content">
+              <h3>Sara from Canada</h3>
+              <p>“Hiking the Swiss Alps was a dream come true! The views were incredible, and I met amazing people.”</p>
+            </div>
+          </div>
+          <div class="story-slide">
+            <img src="./img/arun.webp" alt="Arun from India" />
+            <div class="slide-content">
+              <h3>Arun from India</h3>
+              <p>“My solo trip to Japan was made easy with buzzTehlo. Great bookings and local guides!”</p>
+            </div>
+          </div>
+          <div class="story-slide">
+            <img src="./img/lea.jpg" alt="Lea from Germany" />
+            <div class="slide-content">
+              <h3>Lea from Germany</h3>
+              <p>“The community feature helped me find travel buddies for a trip to Bali. Loved the experience!”</p>
+            </div>
+          </div>
+          <div class="story-slide">
+            <img src="./img/ben.avif" alt="Ben from Australia" />
+            <div class="slide-content">
+              <h3>Ben from Australia</h3>
+              <p>“Exploring the ancient ruins in Rome was breathtaking. The history and culture were unforgettable.”</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="share-story-form">
+        <h2>Share Your Story!</h2>
+        <p>Inspire others with your own travel adventures. Tell us about your journey and what you loved most.</p>
+        <form class="story-form">
+          <div class="form-group">
+            <label for="name">Your Name:</label>
+            <input type="text" id="name" name="name" required>
+          </div>
+          <div class="form-group">
+            <label for="location">Where did you travel?</label>
+            <input type="text" id="location" name="location" required>
+          </div>
+          <div class="form-group">
+            <label for="story">Your Story:</label>
+            <textarea id="story" name="story" rows="5" required></textarea>
+          </div>
+          <button type="submit" class="btn submit-btn">Submit Story</button>
+        </form>
+      </div>
+    </div>
+  </section>
+  <section class="photo-gallery-section">
+    <h2>Traveler Photo Gallery</h2>
+    <p>A visual journey through the incredible places our community has explored.</p>
+    <div class="photo-grid">
+      <img src="./img/lakemountains.jpeg.jpg" alt="Photo of a lake and mountains" />
+      <img src="./img/paragliding.jpeg.jpg" alt="Photo of paragliding" />
+      <img src="./img/citystreet.webp" alt="Photo of a city street at night" />
+      <img src="./img/beach.jpeg.jpg" alt="Photo of a person on a beach" />
+      <img src="./img/cliff.jpg" alt="Photo of a person on a cliff overlooking the sea" />
+      <img src="./img/forest.jpg" alt="Photo of a person exploring a forest" />
+      <img src="./img/hotairballoon.jpg" alt="Photo of a hot air balloon over a city" />
+      <img src="./img/culture.jpeg.jpg" alt="Photo of japan" />
+    </div>
+  </section>
+  <footer>
+    <p>&copy; 2025 buzzTehlo. All rights reserved.</p>
+    <div class="footer__links">
+      <a href="#">Terms</a>
+      <a href="#">Privacy</a>
+      <a href="#">Cookies</a>
+    </div>
+  </footer>
+  <script src="community.js"></script>
+</body>
+</html>

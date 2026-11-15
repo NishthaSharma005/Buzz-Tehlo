@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book | buzzTehlo</title>
+  <link rel="stylesheet" href="book.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+  <header>
+    <nav>
+      <h4 class="logo">buzzTehlo</h4>
+      <ul class="nav-links">
+        <li><a href="home.html">Home</a></li>
+        <li><a href="book.html">Book</a></li>
+        <li><a href="hotel.html">Hotel</a></li>
+        <li><a href="discover.html">Discover</a></li>
+        <li><a href="community.html">Community</a></li>        
+        <li><a href="specialdeals.html">Special Deals</a></li>
+        <li><a href="aboutus.html">About us</a></li>
+        <li><a href="contactus.html">Contact us</a></li>
+        <li><a href="login.html" class="btn login-btn">Login</a></li>
+        <li><a href="logout.html" class="btn logout-btn">Logout</a></li>
+    </nav>
+  </header>
+<section class="booking-section">
+  <div class="sidebar">
+    <h2>✈ Travel Hacks</h2>
+    <p class="travel-intro">
+      Traveling smart can make your journeys smoother, cheaper, and a lot more fun. 
+      Here are some simple yet powerful hacks to save space, stay prepared, and make 
+      the most out of every trip!
+    </p>
+    <ul class="tips">
+      <li>💡 Roll clothes instead of folding to save space.</li>
+      <li>🔋 Carry a portable charger at all times.</li>
+      <li>🌍 Download offline maps before your trip.</li>
+      <li>🧴 Pack solid toiletries to avoid spills.</li>
+      <li>💳 Keep a digital copy of your documents.</li>
+      <li>🍫 Carry snacks for long journeys.</li>
+      <li>📶 Buy a local SIM for cheap internet.</li>
+      <li>🎒 Always keep an extra bag for shopping.</li>
+      <li>🚰 Carry a refillable water bottle.</li>
+      <li>💤 Use neck pillows for overnight travel.</li>
+    </ul>
+  </div>
+  <div class="booking-container">
+    <div class="prebook">
+      <h3>🚆 Why Pre-Book Transportation?</h3>
+      <p>
+        Pre-booking your <strong>flights, cars, buses, or trains</strong>  
+        helps you save <strong>money</strong> 💸, secure better <strong>seats</strong>,  
+        and avoid last-minute stress 😌.  
+        Smart travelers always book in advance to enjoy a smoother journey ✅.
+      </p>
+    </div>
+    <h2>Book Your Ride</h2>
+    <ul class="booking-tabs">
+      <li class="active" data-tab="flights">Flights</li>
+      <li data-tab="cars">Cars</li>
+      <li data-tab="buses">Buses</li>
+      <li data-tab="trains">Trains</li>
+    </ul>
+    <div id="flights" class="tab-content active">
+      <form class="booking-form">
+        <div class="form-group input-icon">
+          <i class="fas fa-plane-departure"></i>
+          <input type="text" placeholder="From">
+        </div>
+        <div class="form-group input-icon">
+          <i class="fas fa-plane-arrival"></i>
+          <input type="text" placeholder="To">
+        </div>
+        <div class="form-group input-icon">
+          <i class="fas fa-calendar-alt"></i>
+          <input type="date">
+        </div>
+        <div class="search-btn">
+          <button type="submit">Search Flights</button>
+        </div>
+      </form>
+    </div>
+    <div id="cars" class="tab-content">
+      <form class="booking-form">
+        <div class="form-group input-icon">
+          <i class="fas fa-map-marker-alt"></i>
+          <input type="text" placeholder="Pick-up Location">
+        </div>
+        <div class="form-group input-icon">
+          <i class="fas fa-calendar-alt"></i>
+          <input type="date">
+        </div>
+        <div class="form-group input-icon">
+          <i class="fas fa-clock"></i>
+          <input type="time">
+        </div>
+        <div class="search-btn">
+          <button type="submit">Search Cars</button>
+        </div>
+      </form>
+    </div>
+    <div id="buses" class="tab-content">
+      <form class="booking-form">
+        <div class="form-group input-icon">
+          <i class="fas fa-bus"></i>
+          <input type="text" placeholder="From">
+        </div>
+        <div class="form-group input-icon">
+          <i class="fas fa-map-marker-alt"></i>
+          <input type="text" placeholder="To">
+        </div>
+        <div class="form-group input-icon">
+          <i class="fas fa-calendar-alt"></i>
+          <input type="date">
+        </div>
+        <div class="search-btn">
+          <button type="submit">Search Buses</button>
+        </div>
+      </form>
+    </div>
+    <div id="trains" class="tab-content">
+      <form class="booking-form">
+        <div class="form-group input-icon">
+          <i class="fas fa-train"></i>
+          <input type="text" placeholder="From">
+        </div>
+        <div class="form-group input-icon">
+          <i class="fas fa-map-marker-alt"></i>
+          <input type="text" placeholder="To">
+        </div>
+        <div class="form-group input-icon">
+          <i class="fas fa-calendar-alt"></i>
+          <input type="date">
+        </div>
+        <div class="search-btn">
+          <button type="submit">Search Trains</button>
+        </div>
+      </form>
+    </div>
+</section>
+    <div class="transport-images">
+      <h3>Popular Options</h3>
+      <div class="images-grid">
+        <div class="image-card">
+          <img src="./img/flight.jpeg.jpg" alt="Flights">
+          <p>Flights</p>
+        </div>
+        <div class="image-card">
+          <img src="./img/car.jpg" alt="Cars">
+          <p>Car Rentals</p>
+        </div>
+        <div class="image-card">
+          <img src="./img/bus.jpeg.jpg" alt="Buses">
+          <p>Buses</p>
+        </div>
+        <div class="image-card">
+          <img src="./img/train.jpeg.jpg" alt="Trains">
+          <p>Trains</p>
+        </div>
+      </div>
+    </div>
+<footer>
+  <p>&copy; 2025 buzzTehlo. All rights reserved.</p>
+  <div class="footer__links">
+    <a href="#">Terms</a>
+    <a href="#">Privacy</a>
+    <a href="#">Cookies</a>
+  </div>
+</footer>
+<script src="book.js"></script>
+</body>
+</html>
