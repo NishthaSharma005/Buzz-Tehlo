@@ -1,0 +1,22 @@
+@import url('https://fonts.googleapis.com/css2?family=TASA+Explorer:wght@400..800&display=swap');
+
+:root {
+  --brand-navy: #0c3c78;
+  --brand-navy-dark: #082d5a;
+  --brand-sky: #2796c2;
+  --brand-gold: #fdfd7f;
+  --brand-gold-hover: #ffd700;
+  --brand-coral: #f94c5b;
+  --surface-ice: #eaf4ff;
+  --bg-page: #f9f9f9;
+  --surface-white: #ffffff;
+  --text-primary: #333333;
+  --text-muted: #666666;
+  --font-main: "TASA Explorer", system-ui, -apple-system, sans-serif;
+  --nav-height: 80px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 15px;
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 4px 15px rgba(0, 0, 0, 0.12);
+}
