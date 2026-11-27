@@ -8,13 +8,29 @@ export const notFound = (req, res, next) => {
 };
 
 /**
- * Centralized Express error handler.
+ * Centralized Express error handler with Mongoose error normalization.
  */
 export const errorHandler = (err, req, res, _next) => {
-  const statusCode = err.statusCode || (res.statusCode >= 400 ? res.statusCode : 500);
+  let statusCode = err.statusCode || (res.statusCode >= 400 ? res.statusCode : 500);
+  let message = err.message || "Internal Server Error";
+
+  if (err.name === "CastError") {
+    statusCode = 400;
+    message = `Invalid ${err.path}: ${err.value}`;
+  } else if (err.name === "ValidationError") {
+    statusCode = 400;
+    message = Object.values(err.errors)
+      .map((val) => val.message)
+      .join(", ");
+  } else if (err.code === 11000) {
+    statusCode = 409;
+    const fields = Object.keys(err.keyPattern || {}).join(", ");
+    message = `Duplicate value for field(s): ${fields}`;
+  }
+
   res.status(statusCode).json({
     status: "error",
-    message: err.message || "Internal Server Error",
+    message,
     ...(process.env.NODE_ENV !== "production" && { stack: err.stack }),
   });
 };

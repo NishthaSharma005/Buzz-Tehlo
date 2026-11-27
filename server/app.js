@@ -3,6 +3,13 @@ import cors from "cors";
 import helmet from "helmet";
 import morgan from "morgan";
 import healthRoutes from "./routes/healthRoutes.js";
+import destinationRoutes from "./routes/destinationRoutes.js";
+import hotelRoutes from "./routes/hotelRoutes.js";
+import transportRoutes from "./routes/transportRoutes.js";
+import dealRoutes from "./routes/dealRoutes.js";
+import bookingRoutes from "./routes/bookingRoutes.js";
+import storyRoutes from "./routes/storyRoutes.js";
+import contactRoutes from "./routes/contactRoutes.js";
 import { notFound, errorHandler } from "./middleware/errorMiddleware.js";
 
 const app = express();
@@ -40,6 +47,13 @@ app.get("/", (req, res) => {
 });
 
 app.use("/api/health", healthRoutes);
+app.use("/api/destinations", destinationRoutes);
+app.use("/api/hotels", hotelRoutes);
+app.use("/api/transport", transportRoutes);
+app.use("/api/deals", dealRoutes);
+app.use("/api/bookings", bookingRoutes);
+app.use("/api/stories", storyRoutes);
+app.use("/api/contact", contactRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
