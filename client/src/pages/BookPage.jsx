@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { getTransport, createBooking } from "../api/apiClient.js";
 import { useToast } from "../context/ToastContext.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
@@ -124,26 +124,60 @@ function TransportBookingModal({ option, onClose }) {
 export default function BookPage() {
   const [activeTab, setActiveTab] = useState("flight");
   const [results, setResults] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [searched, setSearched] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [hasFilter, setHasFilter] = useState(false);
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [bookOption, setBookOption] = useState(null);
   const { error } = useToast();
 
+  const activeTabInfo = TABS.find((t) => t.id === activeTab);
+  const activeTypeLabel = activeTabInfo?.label.split(" ")[1] || "Options";
+
+  const fetchTransport = useCallback(
+    async ({ type, fromQuery = "", toQuery = "" }) => {
+      setLoading(true);
+      setHasFilter(Boolean(fromQuery.trim() || toQuery.trim()));
+      try {
+        const { data } = await getTransport({ type, from: fromQuery, to: toQuery });
+        setResults(data || []);
+      } catch (err) {
+        error(err.message || "Failed to load transport options.");
+        setResults([]);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [error]
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      if (cancelled) return;
+      await fetchTransport({ type: activeTab });
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [activeTab, fetchTransport]);
+
+  const handleTabChange = (tabId) => {
+    setActiveTab(tabId);
+    setFrom("");
+    setTo("");
+    setHasFilter(false);
+  };
+
   const search = async (e) => {
     e.preventDefault();
-    setLoading(true);
-    setSearched(true);
-    try {
-      const { data } = await getTransport({ type: activeTab, from, to });
-      setResults(data);
-    } catch (err) {
-      error(err.message);
-      setResults([]);
-    } finally {
-      setLoading(false);
-    }
+    await fetchTransport({ type: activeTab, fromQuery: from, toQuery: to });
+  };
+
+  const showAllForCategory = async () => {
+    setFrom("");
+    setTo("");
+    await fetchTransport({ type: activeTab });
   };
 
   return (
@@ -176,7 +210,7 @@ export default function BookPage() {
             <li
               key={tab.id}
               className={activeTab === tab.id ? "active" : ""}
-              onClick={() => { setActiveTab(tab.id); setResults([]); setSearched(false); }}
+              onClick={() => handleTabChange(tab.id)}
             >
               {tab.label}
             </li>
@@ -193,13 +227,28 @@ export default function BookPage() {
             <input type="text" placeholder="To" value={to} onChange={(e) => setTo(e.target.value)} />
           </div>
           <div className="search-btn">
-            <button type="submit">Search {TABS.find((t) => t.id === activeTab)?.label.split(" ")[1]}</button>
+            <button type="submit" disabled={loading}>Search {activeTypeLabel}</button>
           </div>
         </form>
 
+        <p style={{ color: "var(--text-muted)", fontSize: "0.85rem", margin: "8px 0 16px" }}>
+          Note: Displayed routes are curated demo data and do not reflect real-time external provider availability.
+        </p>
+
         {loading && <LoadingSpinner />}
-        {!loading && searched && results.length === 0 && (
-          <p style={{ color: "var(--text-muted)", padding: "20px 0" }}>No results found. Try different locations or select all options.</p>
+        {!loading && results.length === 0 && (
+          <div style={{ padding: "20px 0", color: "var(--text-muted)" }}>
+            <p style={{ marginBottom: "12px" }}>
+              {hasFilter
+                ? `No matching ${activeTypeLabel.toLowerCase()} found for that route.`
+                : `No ${activeTypeLabel.toLowerCase()} are currently available.`}
+            </p>
+            {hasFilter && (
+              <button type="button" className="btn btn--primary" onClick={showAllForCategory}>
+                Show all available {activeTypeLabel}
+              </button>
+            )}
+          </div>
         )}
         {!loading && results.length > 0 && (
           <div className="transport-results">
