@@ -35,11 +35,15 @@ const TRAVEL_HACKS = [
 function TransportCard({ option, onBook }) {
   return (
     <div className="transport-result-card">
-      <img src={`/images/${option.image}`} alt={option.type} onError={(e) => { e.target.src = `/images/${option.type}.jpg`; }} />
+      <img
+        src={option.image?.startsWith("/") ? option.image : `/images/${option.image}`}
+        alt={option.type}
+        onError={(e) => { e.target.src = `/images/${option.type}.jpg`; }}
+      />
       <div className="transport-result-card__body">
         <h4>{option.title || option.provider}</h4>
         <p className="muted">{option.from} → {option.to}</p>
-        <p className="muted">{option.departure} · {option.duration}</p>
+        <p className="muted">{option.departureTime} · {option.duration}</p>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "8px" }}>
           <strong style={{ color: "var(--brand-navy)" }}>₹{option.price?.toLocaleString()}</strong>
           <button className="btn btn--primary" onClick={() => onBook(option)}>Book</button>

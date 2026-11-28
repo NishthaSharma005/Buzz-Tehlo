@@ -38,7 +38,7 @@ export default function SpecialDealsPage() {
           {deals.map((deal) => (
             <div className="deal-card" key={deal._id}>
               <img
-                src={`/images/${deal.image}`}
+                src={deal.image?.startsWith("/") ? deal.image : `/images/${deal.image}`}
                 alt={deal.title}
                 onError={(e) => { e.target.src = "/images/hero.avif"; }}
               />

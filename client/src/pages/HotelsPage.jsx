@@ -22,7 +22,7 @@ function HotelCard({ hotel, onView, onBook }) {
     <article className="hotel card">
       <div className="hotel__img" onClick={() => onView(hotel)} style={{ cursor: "pointer", position: "relative" }}>
         <img
-          src={`/images/${hotel.image}`}
+          src={hotel.image?.startsWith("/") ? hotel.image : `/images/${hotel.image}`}
           alt={hotel.name}
           onError={(e) => { e.target.src = "/images/hotel.webp"; }}
         />

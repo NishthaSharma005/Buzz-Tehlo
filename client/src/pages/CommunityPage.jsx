@@ -52,7 +52,7 @@ function StorySlideshow({ stories }) {
         <div className="story-slide active">
           {s.image && (
             <img
-              src={`/images/${s.image}`}
+              src={s.image.startsWith("/") ? s.image : `/images/${s.image}`}
               alt={s.authorName}
               onError={(e) => { e.target.style.display = "none"; }}
             />

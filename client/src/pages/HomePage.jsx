@@ -60,7 +60,7 @@ export default function HomePage() {
               {destinations.map((dest) => (
                 <div className="destination-card" key={dest._id}>
                   <img
-                    src={`/images/${dest.image}`}
+                    src={dest.image?.startsWith("/") ? dest.image : `/images/${dest.image}`}
                     alt={dest.name}
                     onError={(e) => { e.target.src = "/images/hero.avif"; }}
                   />

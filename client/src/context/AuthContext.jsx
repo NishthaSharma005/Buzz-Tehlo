@@ -40,6 +40,8 @@ export function AuthProvider({ children }) {
   const login = useCallback(async (credentials) => {
     const { data } = await apiClient.post("/auth/login", credentials);
     // Backend returns { token, user: {...} }
+    localStorage.setItem("bt_token", data.token);
+    apiClient.defaults.headers.common["Authorization"] = `Bearer ${data.token}`;
     setToken(data.token);
     setUser(data.user);
     return data.user;
@@ -48,6 +50,8 @@ export function AuthProvider({ children }) {
   const register = useCallback(async (formData) => {
     const { data } = await apiClient.post("/auth/register", formData);
     // Backend returns { token, user: {...} }
+    localStorage.setItem("bt_token", data.token);
+    apiClient.defaults.headers.common["Authorization"] = `Bearer ${data.token}`;
     setToken(data.token);
     setUser(data.user);
     return data.user;
@@ -59,6 +63,8 @@ export function AuthProvider({ children }) {
     } catch {
       /* ignore network errors on logout */
     } finally {
+      localStorage.removeItem("bt_token");
+      delete apiClient.defaults.headers.common["Authorization"];
       setToken(null);
       setUser(null);
     }

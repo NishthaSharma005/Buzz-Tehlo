@@ -68,7 +68,7 @@ export default function DiscoverPage() {
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: "20px" }}>
               {filtered.map((dest) => (
                 <div key={dest._id} className="destination-card" style={{ cursor: "default" }}>
-                  <img src={`/images/${dest.image}`} alt={dest.name} onError={(e) => { e.target.src = "/images/hero.avif"; }} />
+                  <img src={dest.image?.startsWith("/") ? dest.image : `/images/${dest.image}`} alt={dest.name} onError={(e) => { e.target.src = "/images/hero.avif"; }} />
                   <h3>{dest.name}</h3>
                   <p>{dest.description?.slice(0, 80)}…</p>
                   {dest.averageBudgetPerDay && (

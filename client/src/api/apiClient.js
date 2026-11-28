@@ -6,6 +6,15 @@ const apiClient = axios.create({
   timeout: 12000,
 });
 
+// --- Request interceptor: attach JWT from localStorage synchronously ---
+apiClient.interceptors.request.use((config) => {
+  const token = localStorage.getItem("bt_token");
+  if (token && !config.headers.Authorization) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
 // --- Response interceptor: surface error messages cleanly ---
 apiClient.interceptors.response.use(
   (res) => res,
