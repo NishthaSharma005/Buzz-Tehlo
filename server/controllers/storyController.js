@@ -19,7 +19,8 @@ export const createStory = async (req, res, next) => {
   try {
     const { authorName, location, content, image } = req.body;
     const story = await Story.create({
-      authorName,
+      ...(req.user && { user: req.user._id }),
+      authorName: authorName || req.user?.name,
       location,
       content,
       ...(image && { image }),

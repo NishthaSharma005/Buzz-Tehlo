@@ -1,10 +1,18 @@
 import { Router } from "express";
-import { getBookings, createBooking, cancelBooking } from "../controllers/bookingController.js";
+import {
+  getBookings,
+  getAllBookingsAdmin,
+  createBooking,
+  cancelBooking,
+} from "../controllers/bookingController.js";
+import { protect, optionalAuth, authorize } from "../middleware/authMiddleware.js";
 
 const router = Router();
 
-router.get("/", getBookings);
-router.post("/", createBooking);
-router.patch("/:id/cancel", cancelBooking);
+router.get("/", protect, getBookings);
+router.get("/my", protect, getBookings);
+router.get("/all", protect, authorize("admin"), getAllBookingsAdmin);
+router.post("/", optionalAuth, createBooking);
+router.patch("/:id/cancel", protect, cancelBooking);
 
 export default router;

@@ -1,134 +1,65 @@
-import { useEffect, useState } from "react";
-import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
-import { fetchHealthStatus } from "./api/apiClient";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import Navbar from "./components/layout/Navbar.jsx";
+import Footer from "./components/layout/Footer.jsx";
+import ProtectedRoute from "./components/layout/ProtectedRoute.jsx";
 
-function Navbar() {
+import HomePage from "./pages/HomePage.jsx";
+import LoginPage from "./pages/LoginPage.jsx";
+import RegisterPage from "./pages/RegisterPage.jsx";
+import HotelsPage from "./pages/HotelsPage.jsx";
+import BookPage from "./pages/BookPage.jsx";
+import DiscoverPage from "./pages/DiscoverPage.jsx";
+import CommunityPage from "./pages/CommunityPage.jsx";
+import SpecialDealsPage from "./pages/SpecialDealsPage.jsx";
+import AboutUsPage from "./pages/AboutUsPage.jsx";
+import ContactUsPage from "./pages/ContactUsPage.jsx";
+import MyBookingsPage from "./pages/MyBookingsPage.jsx";
+import LegalPage from "./pages/LegalPage.jsx";
+
+function NotFoundPage() {
   return (
-    <nav className="navbar">
-      <Link to="/" className="navbar__logo">
-        buzzTehlo
-      </Link>
-      <ul className="navbar__links">
-        <li><Link to="/" className="active">Home</Link></li>
-        <li><Link to="/book">Book</Link></li>
-        <li><Link to="/hotels">Hotel</Link></li>
-        <li><Link to="/discover">Discover</Link></li>
-        <li><Link to="/community">Community</Link></li>
-        <li><Link to="/deals">Special Deals</Link></li>
-        <li><Link to="/about">About us</Link></li>
-        <li><Link to="/contact">Contact us</Link></li>
-        <li><Link to="/login" className="btn">Login</Link></li>
-      </ul>
-    </nav>
+    <div style={{ textAlign: "center", padding: "80px 20px" }}>
+      <p style={{ fontSize: "4rem" }}>🗺️</p>
+      <h1 style={{ color: "var(--brand-navy)", margin: "16px 0 8px" }}>404 — Page Not Found</h1>
+      <p style={{ color: "var(--text-muted)", marginBottom: "24px" }}>
+        Looks like this destination doesn&apos;t exist.
+      </p>
+      <a href="/" className="btn">Back to Home</a>
+    </div>
   );
 }
 
-function HomePlaceholder() {
-  const [health, setHealth] = useState({ state: "checking", data: null });
-
-  useEffect(() => {
-    let active = true;
-    fetchHealthStatus()
-      .then((data) => {
-        if (active) setHealth({ state: "ok", data });
-      })
-      .catch(() => {
-        if (active) setHealth({ state: "error", data: null });
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  return (
-    <>
-      <section className="hero">
-        <div className="hero__content">
-          <h1>Plan Your Dream Trip</h1>
-          <p>Book flights, hotels, and adventures – all in one place.</p>
-          <Link to="/discover" className="btn">
-            Explore Now
-          </Link>
-        </div>
-      </section>
-
-      <section className="status-banner">
-        <div>
-          <h2 style={{ color: "var(--brand-navy)", fontSize: "1.2rem" }}>
-            buzzTehlo MERN Architecture Ready
-          </h2>
-          <p style={{ color: "var(--text-muted)", fontSize: "0.95rem" }}>
-            React + Vite client connected to Express API server.
-          </p>
-        </div>
-        {health.state === "checking" && (
-          <span className="status-pill status-pill--warn">Checking API...</span>
-        )}
-        {health.state === "ok" && (
-          <span className="status-pill status-pill--ok">
-            API {health.data.status.toUpperCase()} • {health.data.service}
-          </span>
-        )}
-        {health.state === "error" && (
-          <span className="status-pill status-pill--warn">
-            API Offline (start server on port 5000)
-          </span>
-        )}
-      </section>
-    </>
-  );
-}
-
-function ComingSoonPage({ title }) {
-  return (
-    <section className="status-banner" style={{ marginTop: "40px" }}>
-      <div>
-        <h1 style={{ color: "var(--brand-navy)" }}>{title}</h1>
-        <p style={{ color: "var(--text-muted)" }}>
-          This page will be migrated in the upcoming phases.
-        </p>
-      </div>
-      <Link to="/" className="btn">
-        Back to Home
-      </Link>
-    </section>
-  );
-}
-
-function Footer() {
-  return (
-    <footer className="footer">
-      <p>&copy; {new Date().getFullYear()} buzzTehlo. All rights reserved.</p>
-      <div className="footer__links">
-        <Link to="/terms">Terms</Link>
-        <Link to="/privacy">Privacy</Link>
-        <Link to="/cookies">Cookies</Link>
-      </div>
-    </footer>
-  );
-}
-
-function App() {
+export default function App() {
   return (
     <BrowserRouter>
       <Navbar />
       <main>
         <Routes>
-          <Route path="/" element={<HomePlaceholder />} />
-          <Route path="/book" element={<ComingSoonPage title="Book Transportation" />} />
-          <Route path="/hotels" element={<ComingSoonPage title="Hotels" />} />
-          <Route path="/discover" element={<ComingSoonPage title="Discover" />} />
-          <Route path="/community" element={<ComingSoonPage title="Community" />} />
-          <Route path="/deals" element={<ComingSoonPage title="Special Deals" />} />
-          <Route path="/about" element={<ComingSoonPage title="About Us" />} />
-          <Route path="/contact" element={<ComingSoonPage title="Contact Us" />} />
-          <Route path="/login" element={<ComingSoonPage title="Login" />} />
-          <Route path="*" element={<ComingSoonPage title="Page Not Found" />} />
+          <Route path="/" element={<HomePage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/hotels" element={<HotelsPage />} />
+          <Route path="/book" element={<BookPage />} />
+          <Route path="/discover" element={<DiscoverPage />} />
+          <Route path="/community" element={<CommunityPage />} />
+          <Route path="/deals" element={<SpecialDealsPage />} />
+          <Route path="/about" element={<AboutUsPage />} />
+          <Route path="/contact" element={<ContactUsPage />} />
+          <Route
+            path="/my-bookings"
+            element={
+              <ProtectedRoute>
+                <MyBookingsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="/terms" element={<LegalPage page="terms" />} />
+          <Route path="/privacy" element={<LegalPage page="privacy" />} />
+          <Route path="/cookies" element={<LegalPage page="cookies" />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>
       <Footer />
     </BrowserRouter>
   );
 }
-
-export default App;

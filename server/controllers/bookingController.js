@@ -48,15 +48,36 @@ async function calculateBookingTotal({ bookingType, hotelId, transportId, dealId
 
 /**
  * GET /api/bookings
+ * Protected: admins see all bookings; users see their own bookings.
  */
 export const getBookings = async (req, res, next) => {
   try {
     const filter = {};
-    if (req.query.email) {
+    if (req.user.role !== "admin") {
+      filter.$or = [{ user: req.user._id }, { guestEmail: req.user.email }];
+    } else if (req.query.email) {
       filter.guestEmail = req.query.email.toLowerCase().trim();
     }
 
     const bookings = await Booking.find(filter)
+      .populate("hotel", "name city pricePerNight image")
+      .populate("transport", "type provider title from to price")
+      .populate("deal", "title destination discountedPrice image")
+      .sort({ createdAt: -1 });
+
+    res.status(200).json({ count: bookings.length, data: bookings });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * GET /api/bookings/all (Admin only)
+ */
+export const getAllBookingsAdmin = async (_req, res, next) => {
+  try {
+    const bookings = await Booking.find({})
+      .populate("user", "name username email role")
       .populate("hotel", "name city pricePerNight image")
       .populate("transport", "type provider title from to price")
       .populate("deal", "title destination discountedPrice image")
@@ -100,12 +121,13 @@ export const createBooking = async (req, res, next) => {
     });
 
     const booking = await Booking.create({
+      ...(req.user && { user: req.user._id }),
       bookingType,
       hotel,
       transport,
       deal,
-      guestName,
-      guestEmail,
+      guestName: guestName || req.user?.name,
+      guestEmail: guestEmail || req.user?.email,
       checkIn,
       checkOut,
       travelDate,
@@ -123,6 +145,7 @@ export const createBooking = async (req, res, next) => {
 
 /**
  * PATCH /api/bookings/:id/cancel
+ * Protected: owner or admin only.
  */
 export const cancelBooking = async (req, res, next) => {
   try {
@@ -130,6 +153,16 @@ export const cancelBooking = async (req, res, next) => {
     if (!booking) {
       const error = new Error("Booking not found");
       error.statusCode = 404;
+      throw error;
+    }
+
+    const isOwner =
+      (booking.user && booking.user.toString() === req.user._id.toString()) ||
+      booking.guestEmail === req.user.email;
+
+    if (!isOwner && req.user.role !== "admin") {
+      const error = new Error("Forbidden: you can only cancel your own bookings.");
+      error.statusCode = 403;
       throw error;
     }
 

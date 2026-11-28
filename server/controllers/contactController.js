@@ -1,7 +1,7 @@
 import ContactMessage from "../models/ContactMessage.js";
 
 /**
- * POST /api/contact
+ * POST /api/contact (Public)
  */
 export const createContactMessage = async (req, res, next) => {
   try {
@@ -23,12 +23,36 @@ export const createContactMessage = async (req, res, next) => {
 };
 
 /**
- * GET /api/contact
+ * GET /api/contact (Admin only)
  */
-export const getContactMessages = async (req, res, next) => {
+export const getContactMessages = async (_req, res, next) => {
   try {
     const messages = await ContactMessage.find().sort({ createdAt: -1 });
     res.status(200).json({ count: messages.length, data: messages });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * PATCH /api/contact/:id/status (Admin only)
+ */
+export const updateContactStatus = async (req, res, next) => {
+  try {
+    const { status } = req.body;
+    const updated = await ContactMessage.findByIdAndUpdate(
+      req.params.id,
+      { status },
+      { new: true, runValidators: true }
+    );
+
+    if (!updated) {
+      const error = new Error("Contact message not found");
+      error.statusCode = 404;
+      throw error;
+    }
+
+    res.status(200).json({ message: "Status updated", data: updated });
   } catch (error) {
     next(error);
   }

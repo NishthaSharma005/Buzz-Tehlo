@@ -8,7 +8,7 @@ export const notFound = (req, res, next) => {
 };
 
 /**
- * Centralized Express error handler with Mongoose error normalization.
+ * Centralized Express error handler with Mongoose & JWT error normalization.
  */
 export const errorHandler = (err, req, res, _next) => {
   let statusCode = err.statusCode || (res.statusCode >= 400 ? res.statusCode : 500);
@@ -26,6 +26,9 @@ export const errorHandler = (err, req, res, _next) => {
     statusCode = 409;
     const fields = Object.keys(err.keyPattern || {}).join(", ");
     message = `Duplicate value for field(s): ${fields}`;
+  } else if (err.name === "JsonWebTokenError" || err.name === "TokenExpiredError") {
+    statusCode = 401;
+    message = "Invalid or expired authentication token.";
   }
 
   res.status(statusCode).json({
