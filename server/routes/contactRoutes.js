@@ -5,10 +5,11 @@ import {
   updateContactStatus,
 } from "../controllers/contactController.js";
 import { protect, authorize } from "../middleware/authMiddleware.js";
+import { contactRateLimiter } from "../middleware/rateLimitMiddleware.js";
 
 const router = Router();
 
-router.post("/", createContactMessage);
+router.post("/", contactRateLimiter, createContactMessage);
 router.get("/", protect, authorize("admin"), getContactMessages);
 router.patch("/:id/status", protect, authorize("admin"), updateContactStatus);
 

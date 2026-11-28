@@ -1,4 +1,5 @@
 import Hotel from "../models/Hotel.js";
+import { escapeRegex } from "../utils/escapeRegex.js";
 
 /**
  * GET /api/hotels
@@ -10,8 +11,11 @@ export const getHotels = async (req, res, next) => {
     const filter = {};
 
     if (q) {
-      const regex = new RegExp(q.trim(), "i");
-      filter.$or = [{ name: regex }, { city: regex }, { neighborhood: regex }];
+      const safeQuery = escapeRegex(q);
+      if (safeQuery) {
+        const regex = new RegExp(safeQuery, "i");
+        filter.$or = [{ name: regex }, { city: regex }, { neighborhood: regex }];
+      }
     }
 
     if (minPrice || maxPrice) {

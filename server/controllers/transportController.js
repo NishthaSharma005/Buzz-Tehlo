@@ -1,4 +1,5 @@
 import TransportOption from "../models/TransportOption.js";
+import { escapeRegex } from "../utils/escapeRegex.js";
 
 /**
  * GET /api/transport
@@ -13,10 +14,16 @@ export const getTransportOptions = async (req, res, next) => {
       filter.type = type.toLowerCase();
     }
     if (from) {
-      filter.from = new RegExp(from.trim(), "i");
+      const safeFrom = escapeRegex(from);
+      if (safeFrom) {
+        filter.from = new RegExp(safeFrom, "i");
+      }
     }
     if (to) {
-      filter.to = new RegExp(to.trim(), "i");
+      const safeTo = escapeRegex(to);
+      if (safeTo) {
+        filter.to = new RegExp(safeTo, "i");
+      }
     }
 
     const options = await TransportOption.find(filter).sort({ price: 1 });
