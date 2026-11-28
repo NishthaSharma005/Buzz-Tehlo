@@ -1,5 +1,7 @@
+import crypto from "node:crypto";
 import User from "../models/User.js";
 import { generateToken } from "../utils/jwt.js";
+import { verifyGoogleIdToken } from "../utils/googleAuth.js";
 
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -19,9 +21,30 @@ function formatUserResponse(user) {
     username: user.username,
     email: user.email,
     role: user.role,
+    authProvider: user.authProvider || "local",
     avatar: user.avatar,
     createdAt: user.createdAt,
   };
+}
+
+async function generateUniqueUsername(email, name) {
+  const rawBase = (email.split("@")[0] || name || "traveler")
+    .toLowerCase()
+    .replace(/[^a-z0-9_.-]/g, "")
+    .slice(0, 20);
+  const base = rawBase.length >= 3 ? rawBase : `user_${rawBase}`.slice(0, 20);
+
+  const existing = await User.findOne({ username: base });
+  if (!existing) return base;
+
+  for (let i = 0; i < 5; i += 1) {
+    const suffix = crypto.randomBytes(3).toString("hex");
+    const candidate = `${base.slice(0, 23)}_${suffix}`;
+    const taken = await User.findOne({ username: candidate });
+    if (!taken) return candidate;
+  }
+
+  return `user_${Date.now()}`;
 }
 
 /**
@@ -113,6 +136,12 @@ export const login = async (req, res, next) => {
       throw error;
     }
 
+    if (!user.password) {
+      const error = new Error("This account uses Google Sign-In. Please continue with Google.");
+      error.statusCode = 401;
+      throw error;
+    }
+
     const isMatch = await user.comparePassword(String(password));
     if (!isMatch) {
       const error = new Error("Invalid credentials.");
@@ -125,6 +154,93 @@ export const login = async (req, res, next) => {
 
     res.status(200).json({
       message: "Login successful",
+      token,
+      user: formatUserResponse(user),
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * POST /api/auth/google
+ * Verifies a Google Identity Services ID token, finds or creates the user, and issues app JWT.
+ */
+export const googleSignIn = async (req, res, next) => {
+  try {
+    const idToken = req.body.credential || req.body.idToken;
+    if (!idToken || typeof idToken !== "string" || !idToken.trim()) {
+      const error = new Error("Google ID token (credential) is required.");
+      error.statusCode = 400;
+      throw error;
+    }
+
+    let payload;
+    try {
+      payload = await verifyGoogleIdToken(idToken.trim());
+    } catch (err) {
+      if (!err.statusCode) {
+        err.statusCode = 401;
+        err.message = "Invalid or expired Google ID token.";
+      }
+      throw err;
+    }
+
+    const { sub: googleId, email, email_verified: emailVerified, name, picture } = payload;
+
+    if (!googleId || !email || emailVerified !== true) {
+      const error = new Error("Google account email must be verified.");
+      error.statusCode = 401;
+      throw error;
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+    let user = await User.findOne({ googleId });
+
+    if (!user) {
+      const existingByEmail = await User.findOne({ email: normalizedEmail });
+
+      if (existingByEmail) {
+        if (existingByEmail.googleId && existingByEmail.googleId !== googleId) {
+          const error = new Error("This email is already linked to another Google account.");
+          error.statusCode = 409;
+          throw error;
+        }
+
+        // Never silently link an unverified local password account
+        if (!existingByEmail.isEmailVerified) {
+          const error = new Error(
+            "An account with this email already exists. Please sign in with your password."
+          );
+          error.statusCode = 409;
+          throw error;
+        }
+
+        existingByEmail.googleId = googleId;
+        if (!existingByEmail.avatar && picture) {
+          existingByEmail.avatar = picture;
+        }
+        user = await existingByEmail.save();
+      } else {
+        const username = await generateUniqueUsername(normalizedEmail, name);
+        user = await User.create({
+          name: (name || normalizedEmail.split("@")[0]).trim(),
+          username,
+          email: normalizedEmail,
+          googleId,
+          authProvider: "google",
+          isEmailVerified: true,
+          avatar: picture || "",
+          role: "user",
+        });
+      }
+    }
+
+    const token = generateToken(user);
+    res.cookie("token", token, buildCookieOptions());
+
+    res.status(200).json({
+      message: "Google sign-in successful",
       token,
       user: formatUserResponse(user),
     });

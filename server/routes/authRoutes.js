@@ -2,6 +2,7 @@ import { Router } from "express";
 import {
   register,
   login,
+  googleSignIn,
   logout,
   getCurrentUser,
   listUsers,
@@ -12,6 +13,7 @@ const router = Router();
 
 router.post("/register", register);
 router.post("/login", login);
+router.post("/google", googleSignIn);
 router.post("/logout", logout);
 router.get("/me", protect, getCurrentUser);
 router.get("/users", protect, authorize("admin"), listUsers);

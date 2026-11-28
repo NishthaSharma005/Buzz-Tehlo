@@ -57,6 +57,15 @@ export function AuthProvider({ children }) {
     return data.user;
   }, []);
 
+  const googleLogin = useCallback(async (credential) => {
+    const { data } = await apiClient.post("/auth/google", { credential });
+    localStorage.setItem("bt_token", data.token);
+    apiClient.defaults.headers.common["Authorization"] = `Bearer ${data.token}`;
+    setToken(data.token);
+    setUser(data.user);
+    return data.user;
+  }, []);
+
   const logout = useCallback(async () => {
     try {
       await apiClient.post("/auth/logout");
@@ -71,7 +80,7 @@ export function AuthProvider({ children }) {
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, token, loading, login, register, logout }}>
+    <AuthContext.Provider value={{ user, token, loading, login, register, googleLogin, logout }}>
       {children}
     </AuthContext.Provider>
   );

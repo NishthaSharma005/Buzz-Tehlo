@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useToast } from "../context/ToastContext.jsx";
+import GoogleSignInButton from "../components/auth/GoogleSignInButton.jsx";
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -65,6 +66,9 @@ export default function LoginPage() {
             {busy ? "Signing in…" : "Sign In"}
           </button>
         </form>
+
+        <div className="auth-divider"><span>or</span></div>
+        <GoogleSignInButton text="signin_with" />
 
         <p className="auth-card__switch">
           Don&apos;t have an account?{" "}
