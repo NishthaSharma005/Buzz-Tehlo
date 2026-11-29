@@ -100,7 +100,7 @@ export const createBooking = async (req, res, next) => {
     }
 
     const guestsCount = parsePositiveInteger(guests, "Guests", 20);
-    const roomsCount = bookingType === "hotel" ? parsePositiveInteger(rooms, "Rooms", 10) : 1;
+    const roomsCount = bookingType === "hotel" ? parsePositiveInteger(rooms, "Rooms") : 1;
 
     let createdBooking = null;
 
@@ -127,7 +127,7 @@ export const createBooking = async (req, res, next) => {
         const reservedHotel = await Hotel.findOneAndUpdate(
           { _id: hotel, availableRooms: { $gte: roomsCount } },
           { $inc: { availableRooms: -roomsCount } },
-          { new: true, session }
+          { returnDocument: "after", session }
         );
         if (!reservedHotel) {
           throw createHttpError(409, "Not enough rooms available for this hotel.");
@@ -147,7 +147,7 @@ export const createBooking = async (req, res, next) => {
         const reservedTransport = await TransportOption.findOneAndUpdate(
           { _id: transport, seatsAvailable: { $gte: guestsCount } },
           { $inc: { seatsAvailable: -guestsCount } },
-          { new: true, session }
+          { returnDocument: "after", session }
         );
         if (!reservedTransport) {
           throw createHttpError(409, "Not enough seats available for this transport option.");
@@ -228,7 +228,7 @@ export const cancelBooking = async (req, res, next) => {
       const updated = await Booking.findOneAndUpdate(
         { _id: booking._id, status: { $ne: "cancelled" } },
         { $set: { status: "cancelled" } },
-        { new: true, session }
+        { returnDocument: "after", session }
       );
       if (!updated) {
         throw createHttpError(400, "Booking is already cancelled.");

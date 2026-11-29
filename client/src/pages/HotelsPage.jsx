@@ -18,6 +18,10 @@ const FILTER_CHIPS = [
 
 function HotelCard({ hotel, onView, onBook }) {
   const badgeClass = hotel.badgeVariant === "green" ? "badge badge--green" : hotel.badgeVariant === "dark" ? "badge badge--dark" : "badge";
+  const roomsLeft = hotel.availableRooms ?? 0;
+  const isSoldOut = roomsLeft <= 0;
+  const maxGuestsPerRoom = hotel.maxGuests || 4;
+
   return (
     <article className="hotel card">
       <div className="hotel__img" onClick={() => onView(hotel)} style={{ cursor: "pointer", position: "relative" }}>
@@ -34,31 +38,58 @@ function HotelCard({ hotel, onView, onBook }) {
           <div className="rating">{hotel.rating}</div>
         </div>
         <p className="muted">{hotel.neighborhood} • {hotel.amenities?.slice(0, 2).join(" • ")}</p>
+        <p className="muted" style={{ fontSize: "0.85rem", marginTop: "4px" }}>
+          <strong style={{ color: isSoldOut ? "var(--brand-coral)" : "var(--brand-navy)" }}>
+            {isSoldOut ? "Sold Out" : `${roomsLeft} room${roomsLeft === 1 ? "" : "s"} left`}
+          </strong>
+          {" · "}Max {maxGuestsPerRoom} guest{maxGuestsPerRoom === 1 ? "" : "s"}/room
+        </p>
         <div className="hotel__footer">
           <div className="price"><span>₹</span>{hotel.pricePerNight?.toLocaleString()} <small>/ night</small></div>
-          <button className="btn btn--primary" onClick={() => onBook(hotel)}>Book</button>
+          <button className="btn btn--primary" onClick={() => onBook(hotel)} disabled={isSoldOut}>
+            {isSoldOut ? "Sold Out" : "Book"}
+          </button>
         </div>
       </div>
     </article>
   );
 }
 
-function BookingModal({ hotel, onClose }) {
+function BookingModal({ hotel, onClose, onRefresh }) {
   const { user } = useAuth();
   const { success, error } = useToast();
+  const roomsLeft = hotel.availableRooms ?? 0;
+  const maxRoomsSelectable = Math.max(0, roomsLeft);
+  const maxGuestsPerRoom = hotel.maxGuests || 4;
+
   const [form, setForm] = useState({
     guestName: user?.name || "",
     guestEmail: user?.email || "",
     checkIn: "",
     checkOut: "",
     guests: 1,
-    rooms: 1,
+    rooms: maxRoomsSelectable > 0 ? 1 : 0,
     specialRequests: "",
   });
   const [busy, setBusy] = useState(false);
   const [confirmed, setConfirmed] = useState(null);
 
-  const handle = (e) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
+  const maxGuestsSelectable = Math.min(20, maxGuestsPerRoom * Math.max(1, Number(form.rooms || 1)));
+
+  const handle = (e) => {
+    const { name, value } = e.target;
+    if (name === "rooms") {
+      const nextRooms = Number(value);
+      const nextMaxGuests = Math.min(20, maxGuestsPerRoom * nextRooms);
+      setForm((f) => ({
+        ...f,
+        rooms: nextRooms,
+        guests: Math.min(Number(f.guests), nextMaxGuests),
+      }));
+      return;
+    }
+    setForm((f) => ({ ...f, [name]: value }));
+  };
 
   const nights = (() => {
     if (!form.checkIn || !form.checkOut) return 0;
@@ -69,7 +100,7 @@ function BookingModal({ hotel, onClose }) {
 
   const submit = async (e) => {
     e.preventDefault();
-    if (busy) return;
+    if (busy || roomsLeft <= 0) return;
     setBusy(true);
     try {
       const res = await createBooking({
@@ -81,8 +112,12 @@ function BookingModal({ hotel, onClose }) {
       });
       setConfirmed(res.data);
       success("Booking confirmed! 🎉");
+      onRefresh?.();
     } catch (err) {
       error(err.message || "Booking failed.");
+      if (err.status === 409 || /not enough rooms available/i.test(err.message || "")) {
+        onRefresh?.();
+      }
     } finally {
       setBusy(false);
     }
@@ -126,15 +161,19 @@ function BookingModal({ hotel, onClose }) {
             <input name="checkOut" type="date" required min={form.checkIn || new Date().toISOString().split("T")[0]} value={form.checkOut} onChange={handle} />
           </div>
           <div>
-            <label>Guests</label>
-            <select name="guests" value={form.guests} onChange={handle}>
-              {[1,2,3,4].map(n => <option key={n} value={n}>{n}</option>)}
+            <label>Guests (max {maxGuestsSelectable})</label>
+            <select name="guests" value={form.guests} onChange={handle} disabled={maxRoomsSelectable === 0}>
+              {Array.from({ length: maxGuestsSelectable }, (_, i) => i + 1).map((n) => (
+                <option key={n} value={n}>{n}</option>
+              ))}
             </select>
           </div>
           <div>
-            <label>Rooms</label>
-            <select name="rooms" value={form.rooms} onChange={handle}>
-              {[1,2,3].map(n => <option key={n} value={n}>{n}</option>)}
+            <label>Rooms ({roomsLeft} left)</label>
+            <select name="rooms" value={form.rooms} onChange={handle} disabled={maxRoomsSelectable === 0}>
+              {Array.from({ length: maxRoomsSelectable }, (_, i) => i + 1).map((n) => (
+                <option key={n} value={n}>{n}</option>
+              ))}
             </select>
           </div>
         </div>
@@ -159,7 +198,7 @@ function BookingModal({ hotel, onClose }) {
 }
 
 export default function HotelsPage() {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { error } = useToast();
   const [hotels, setHotels] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -168,6 +207,12 @@ export default function HotelsPage() {
   const [activeChips, setActiveChips] = useState([]);
   const [viewHotel, setViewHotel] = useState(null);
   const [bookHotel, setBookHotel] = useState(null);
+
+  const resetFilters = () => {
+    setQuery("");
+    setActiveChips([]);
+    setSearchParams({});
+  };
 
   const fetchHotels = useCallback(() => {
     setLoading(true);
@@ -257,7 +302,18 @@ export default function HotelsPage() {
           {loading ? (
             <LoadingSpinner />
           ) : hotels.length === 0 ? (
-            <p style={{ color: "var(--text-muted)", padding: "20px" }}>No hotels found. Try adjusting your filters.</p>
+            <div style={{ padding: "24px", background: "#fff", borderRadius: "var(--radius-md)", boxShadow: "var(--shadow-sm)" }}>
+              <p style={{ color: "var(--text-muted)", marginBottom: "14px" }}>
+                {query.trim()
+                  ? `No hotels found for "${query.trim()}". Try another destination or browse all available hotels.`
+                  : "No hotels found matching your selected filters."}
+              </p>
+              {(query.trim() || activeChips.length > 0) && (
+                <button type="button" className="btn btn--primary" onClick={resetFilters}>
+                  Browse all available hotels
+                </button>
+              )}
+            </div>
           ) : (
             <div className="grid">
               {hotels.map((h) => (
@@ -276,8 +332,12 @@ export default function HotelsPage() {
             {viewHotel.amenities?.map((a) => <li key={a}>{a}</li>)}
           </ul>
           <div style={{ marginTop: "16px", display: "flex", gap: "10px" }}>
-            <button className="btn btn--primary" onClick={() => { setBookHotel(viewHotel); setViewHotel(null); }}>
-              Book this stay
+            <button
+              className="btn btn--primary"
+              disabled={(viewHotel.availableRooms ?? 0) <= 0}
+              onClick={() => { setBookHotel(viewHotel); setViewHotel(null); }}
+            >
+              {(viewHotel.availableRooms ?? 0) <= 0 ? "Sold Out" : "Book this stay"}
             </button>
             <button className="btn btn--ghost" onClick={() => setViewHotel(null)}>Close</button>
           </div>
@@ -285,7 +345,7 @@ export default function HotelsPage() {
       )}
 
       {/* Booking modal */}
-      {bookHotel && <BookingModal hotel={bookHotel} onClose={() => setBookHotel(null)} />}
+      {bookHotel && <BookingModal hotel={bookHotel} onClose={() => setBookHotel(null)} onRefresh={fetchHotels} />}
     </>
   );
 }

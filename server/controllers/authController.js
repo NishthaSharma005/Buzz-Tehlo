@@ -4,6 +4,9 @@ import { generateToken } from "../utils/jwt.js";
 import { verifyGoogleIdToken } from "../utils/googleAuth.js";
 
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const strongPasswordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
+const PASSWORD_POLICY_MESSAGE =
+  "Password must be at least 8 characters and include uppercase, lowercase, number, and special character.";
 
 function buildCookieOptions() {
   return {
@@ -27,24 +30,31 @@ function formatUserResponse(user) {
   };
 }
 
-async function generateUniqueUsername(email, name) {
-  const rawBase = (email.split("@")[0] || name || "traveler")
+export async function generateUniqueUsername(email = "", name = "") {
+  const emailLocal = typeof email === "string" ? email.split("@")[0] : "";
+  const safeName = typeof name === "string" ? name : "";
+  const rawBase = (emailLocal || safeName || "traveler")
     .toLowerCase()
     .replace(/[^a-z0-9_.-]/g, "")
     .slice(0, 20);
   const base = rawBase.length >= 3 ? rawBase : `user_${rawBase}`.slice(0, 20);
 
-  const existing = await User.findOne({ username: base });
-  if (!existing) return base;
-
-  for (let i = 0; i < 5; i += 1) {
-    const suffix = crypto.randomBytes(3).toString("hex");
-    const candidate = `${base.slice(0, 23)}_${suffix}`;
-    const taken = await User.findOne({ username: candidate });
-    if (!taken) return candidate;
+  if (!(await User.exists({ username: base }))) {
+    return base;
   }
 
-  return `user_${Date.now()}`;
+  const maxAttempts = 10;
+  for (let i = 0; i < maxAttempts; i += 1) {
+    const suffix = crypto.randomBytes(3).toString("hex");
+    const candidate = `${base.slice(0, 23)}_${suffix}`;
+    if (!(await User.exists({ username: candidate }))) {
+      return candidate;
+    }
+  }
+
+  const error = new Error("Unable to generate a unique username. Please try again.");
+  error.statusCode = 503;
+  throw error;
 }
 
 /**
@@ -55,14 +65,26 @@ export const register = async (req, res, next) => {
   try {
     const { name, username, email, password } = req.body;
 
-    if (!name || !username || !email || !password) {
-      const error = new Error("Name, username, email, and password are required.");
+    if (typeof name !== "string" || typeof email !== "string" || typeof password !== "string") {
+      const error = new Error("Name, email, and password are required and must be strings.");
       error.statusCode = 400;
       throw error;
     }
 
+    if (username !== undefined && typeof username !== "string") {
+      const error = new Error("Username must be a string.");
+      error.statusCode = 400;
+      throw error;
+    }
+
+    const trimmedName = name.trim();
     const normalizedEmail = email.trim().toLowerCase();
-    const normalizedUsername = username.trim().toLowerCase();
+
+    if (!trimmedName || !normalizedEmail || !password) {
+      const error = new Error("Name, email, and password are required.");
+      error.statusCode = 400;
+      throw error;
+    }
 
     if (!emailRegex.test(normalizedEmail)) {
       const error = new Error("Please provide a valid email address.");
@@ -70,8 +92,8 @@ export const register = async (req, res, next) => {
       throw error;
     }
 
-    if (String(password).length < 6) {
-      const error = new Error("Password must be at least 6 characters long.");
+    if (!strongPasswordRegex.test(password)) {
+      const error = new Error(PASSWORD_POLICY_MESSAGE);
       error.statusCode = 400;
       throw error;
     }
@@ -83,20 +105,61 @@ export const register = async (req, res, next) => {
       throw error;
     }
 
-    const existingUsername = await User.findOne({ username: normalizedUsername });
-    if (existingUsername) {
-      const error = new Error("This username is already taken.");
-      error.statusCode = 409;
-      throw error;
+    let finalUsername = username ? username.trim().toLowerCase() : "";
+    const hasCustomUsername = Boolean(finalUsername);
+
+    if (hasCustomUsername) {
+      const existingUsername = await User.findOne({ username: finalUsername });
+      if (existingUsername) {
+        const error = new Error("This username is already taken.");
+        error.statusCode = 409;
+        throw error;
+      }
+    } else {
+      finalUsername = await generateUniqueUsername(normalizedEmail, trimmedName);
     }
 
-    const user = await User.create({
-      name: name.trim(),
-      username: normalizedUsername,
-      email: normalizedEmail,
-      password: String(password),
-      role: "user",
-    });
+    let user = null;
+    const maxCreateAttempts = hasCustomUsername ? 1 : 3;
+
+    for (let attempt = 1; attempt <= maxCreateAttempts; attempt += 1) {
+      try {
+        user = await User.create({
+          name: trimmedName,
+          username: finalUsername,
+          email: normalizedEmail,
+          password,
+          role: "user",
+        });
+        break;
+      } catch (err) {
+        if (err?.code !== 11000) throw err;
+
+        const dupFields = Object.keys(err.keyPattern || err.keyValue || {});
+        if (dupFields.includes("email")) {
+          const error = new Error("An account with this email already exists.");
+          error.statusCode = 409;
+          throw error;
+        }
+
+        if (dupFields.includes("username")) {
+          if (hasCustomUsername) {
+            const error = new Error("This username is already taken.");
+            error.statusCode = 409;
+            throw error;
+          }
+          if (attempt < maxCreateAttempts) {
+            finalUsername = await generateUniqueUsername(normalizedEmail, trimmedName);
+            continue;
+          }
+          const error = new Error("Unable to allocate a unique username. Please try again.");
+          error.statusCode = 409;
+          throw error;
+        }
+
+        throw err;
+      }
+    }
 
     const token = generateToken(user);
     res.cookie("token", token, buildCookieOptions());
@@ -118,7 +181,16 @@ export const register = async (req, res, next) => {
 export const login = async (req, res, next) => {
   try {
     const { email, username, identifier, password } = req.body;
-    const loginKey = (identifier || email || username || "").trim().toLowerCase();
+    const rawIdentifier =
+      identifier !== undefined ? identifier : email !== undefined ? email : username;
+
+    if (typeof rawIdentifier !== "string" || typeof password !== "string") {
+      const error = new Error("Email/username and password are required.");
+      error.statusCode = 400;
+      throw error;
+    }
+
+    const loginKey = rawIdentifier.trim().toLowerCase();
 
     if (!loginKey || !password) {
       const error = new Error("Email/username and password are required.");
@@ -142,7 +214,7 @@ export const login = async (req, res, next) => {
       throw error;
     }
 
-    const isMatch = await user.comparePassword(String(password));
+    const isMatch = await user.comparePassword(password);
     if (!isMatch) {
       const error = new Error("Invalid credentials.");
       error.statusCode = 401;

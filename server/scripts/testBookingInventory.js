@@ -70,7 +70,7 @@ async function runTests() {
       pricePerNight: 5000,
       rating: 4.5,
       image: "/images/hotel.webp",
-      availableRooms: 3,
+      availableRooms: 6,
       maxGuests: 2,
     });
 
@@ -93,7 +93,7 @@ async function runTests() {
     const checkOut = new Date(Date.now() + 86400000 * 7).toISOString().split("T")[0];
     const travelDate = new Date(Date.now() + 86400000 * 10).toISOString().split("T")[0];
 
-    // 1. Successful hotel booking decreases availableRooms (3 -> 1)
+    // 1. Successful hotel booking (> 3 rooms, e.g. 4 of 6) decreases availableRooms (6 -> 2)
     const hotelBookRes = await req(baseUrl, "/api/bookings", {
       method: "POST",
       headers: ownerHeaders,
@@ -104,8 +104,8 @@ async function runTests() {
         guestEmail: ownerUser.email,
         checkIn,
         checkOut,
-        guests: 3,
-        rooms: 2,
+        guests: 6,
+        rooms: 4,
       }),
     });
     assert.equal(hotelBookRes.status, 201);
@@ -113,8 +113,8 @@ async function runTests() {
     createdBookingIds.push(hotelBookingId);
 
     const hotelAfterBook = await Hotel.findById(tempHotel._id);
-    assert.equal(hotelAfterBook.availableRooms, 1);
-    console.log("PASS 1: Successful hotel booking decreases availableRooms (3 -> 1)");
+    assert.equal(hotelAfterBook.availableRooms, 2);
+    console.log("PASS 1: Successful 4-room hotel booking decreases availableRooms (6 -> 2)");
 
     // 2. Successful transport booking decreases seatsAvailable (3 -> 1)
     const transBookRes = await req(baseUrl, "/api/bookings", {
@@ -149,7 +149,7 @@ async function runTests() {
         checkIn,
         checkOut,
         guests: 2,
-        rooms: 2, // only 1 room left
+        rooms: 3, // only 2 rooms left
       }),
     });
     assert.equal(overHotelRes.status, 409);
@@ -167,7 +167,7 @@ async function runTests() {
       }),
     });
     assert.equal(overTransRes.status, 409);
-    assert.equal((await Hotel.findById(tempHotel._id)).availableRooms, 1);
+    assert.equal((await Hotel.findById(tempHotel._id)).availableRooms, 2);
     assert.equal((await TransportOption.findById(tempTransport._id)).seatsAvailable, 1);
     console.log("PASS 3: Insufficient inventory rejected with 409");
 
@@ -219,7 +219,7 @@ async function runTests() {
       }),
     });
     assert.equal(badDates.status, 400);
-    assert.equal((await Hotel.findById(tempHotel._id)).availableRooms, 1);
+    assert.equal((await Hotel.findById(tempHotel._id)).availableRooms, 2);
     console.log("PASS 4: Invalid bookings rejected (400) and transaction rolled back inventory");
 
     // 5. Unauthorized cancellation does not change inventory
@@ -228,18 +228,18 @@ async function runTests() {
       headers: otherHeaders,
     });
     assert.equal(unauthCancel.status, 403);
-    assert.equal((await Hotel.findById(tempHotel._id)).availableRooms, 1);
+    assert.equal((await Hotel.findById(tempHotel._id)).availableRooms, 2);
     assert.equal((await Booking.findById(hotelBookingId)).status, "confirmed");
     console.log("PASS 5: Unauthorized cancellation blocked (403) without modifying inventory");
 
-    // 6. Cancellation restores inventory (hotel 1 -> 3, transport 1 -> 3)
+    // 6. Cancellation restores inventory (hotel 2 -> 6, transport 1 -> 3)
     const cancelHotelRes = await req(baseUrl, `/api/bookings/${hotelBookingId}/cancel`, {
       method: "PATCH",
       headers: ownerHeaders,
     });
     assert.equal(cancelHotelRes.status, 200);
     assert.equal(cancelHotelRes.body.data.status, "cancelled");
-    assert.equal((await Hotel.findById(tempHotel._id)).availableRooms, 3);
+    assert.equal((await Hotel.findById(tempHotel._id)).availableRooms, 6);
 
     const cancelTransRes = await req(baseUrl, `/api/bookings/${transBookingId}/cancel`, {
       method: "PATCH",
@@ -255,10 +255,10 @@ async function runTests() {
       headers: ownerHeaders,
     });
     assert.equal(repeatCancelRes.status, 400);
-    assert.equal((await Hotel.findById(tempHotel._id)).availableRooms, 3);
+    assert.equal((await Hotel.findById(tempHotel._id)).availableRooms, 6);
     console.log("PASS 7: Repeated cancellation rejected (400) and does not double-restore inventory");
 
-    // 8. Concurrent booking attempts cannot overbook inventory (only 3 rooms -> 3x 1-room succeeds, 2 fail with 409)
+    // 8. Concurrent booking attempts cannot overbook inventory (6 rooms -> 3x 2-room succeeds, 2 fail with 409)
     const concurrentRequests = Array.from({ length: 5 }, () =>
       req(baseUrl, "/api/bookings", {
         method: "POST",
@@ -270,8 +270,8 @@ async function runTests() {
           guestEmail: ownerUser.email,
           checkIn,
           checkOut,
-          guests: 1,
-          rooms: 1,
+          guests: 2,
+          rooms: 2,
         }),
       })
     );

@@ -49,15 +49,15 @@ export default function Navbar() {
               </NavLink>
             </li>
             <li>
-              <button className="btn btn--coral navbar__logout" onClick={handleLogout}>
+              <button className="btn btn--ghost navbar__logout" onClick={handleLogout}>
                 Logout
               </button>
             </li>
           </>
         ) : (
           <>
-            <li><NavLink to="/login" className="btn" onClick={close}>Login</NavLink></li>
-            <li><NavLink to="/register" className="btn btn--coral" onClick={close}>Register</NavLink></li>
+            <li><NavLink to="/login" className="btn btn--ghost" onClick={close}>Login</NavLink></li>
+            <li><NavLink to="/register" className="btn btn--primary" onClick={close}>Register</NavLink></li>
           </>
         )}
       </ul>

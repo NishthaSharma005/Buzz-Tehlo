@@ -33,6 +33,9 @@ const TRAVEL_HACKS = [
 ];
 
 function TransportCard({ option, onBook }) {
+  const seatsLeft = option.seatsAvailable ?? 0;
+  const isSoldOut = seatsLeft <= 0;
+
   return (
     <div className="transport-result-card">
       <img
@@ -44,23 +47,33 @@ function TransportCard({ option, onBook }) {
         <h4>{option.title || option.provider}</h4>
         <p className="muted">{option.from} → {option.to}</p>
         <p className="muted">{option.departureTime} · {option.duration}</p>
+        <p className="muted" style={{ fontSize: "0.85rem", marginTop: "4px" }}>
+          <strong style={{ color: isSoldOut ? "var(--brand-coral)" : "var(--brand-navy)" }}>
+            {isSoldOut ? "Sold Out" : `${seatsLeft} seat${seatsLeft === 1 ? "" : "s"} left`}
+          </strong>
+        </p>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "8px" }}>
           <strong style={{ color: "var(--brand-navy)" }}>₹{option.price?.toLocaleString()}</strong>
-          <button className="btn btn--primary" onClick={() => onBook(option)}>Book</button>
+          <button className="btn btn--primary" onClick={() => onBook(option)} disabled={isSoldOut}>
+            {isSoldOut ? "Sold Out" : "Book"}
+          </button>
         </div>
       </div>
     </div>
   );
 }
 
-function TransportBookingModal({ option, onClose }) {
+function TransportBookingModal({ option, onClose, onRefresh }) {
   const { user } = useAuth();
   const { success, error } = useToast();
+  const seatsLeft = option.seatsAvailable ?? 0;
+  const maxPassengers = Math.max(0, Math.min(5, seatsLeft));
+
   const [form, setForm] = useState({
     guestName: user?.name || "",
     guestEmail: user?.email || "",
     travelDate: "",
-    guests: 1,
+    guests: maxPassengers > 0 ? 1 : 0,
   });
   const [busy, setBusy] = useState(false);
   const [confirmed, setConfirmed] = useState(null);
@@ -68,6 +81,7 @@ function TransportBookingModal({ option, onClose }) {
 
   const submit = async (e) => {
     e.preventDefault();
+    if (busy || seatsLeft <= 0) return;
     setBusy(true);
     try {
       const res = await createBooking({
@@ -78,8 +92,12 @@ function TransportBookingModal({ option, onClose }) {
       });
       setConfirmed(res.data);
       success("Transport booked! 🚀");
+      onRefresh?.();
     } catch (err) {
       error(err.message || "Booking failed.");
+      if (err.status === 409 || /not enough seats available/i.test(err.message || "")) {
+        onRefresh?.();
+      }
     } finally {
       setBusy(false);
     }
@@ -104,9 +122,11 @@ function TransportBookingModal({ option, onClose }) {
         <div className="booking__row"><label>Email</label><input name="guestEmail" type="email" required value={form.guestEmail} onChange={handle} /></div>
         <div className="booking__row"><label>Travel Date</label><input name="travelDate" type="date" required min={new Date().toISOString().split("T")[0]} value={form.travelDate} onChange={handle} /></div>
         <div className="booking__row">
-          <label>Passengers</label>
-          <select name="guests" value={form.guests} onChange={handle}>
-            {[1,2,3,4,5].map(n => <option key={n} value={n}>{n}</option>)}
+          <label>Passengers ({seatsLeft} seat{seatsLeft === 1 ? "" : "s"} left)</label>
+          <select name="guests" value={form.guests} onChange={handle} disabled={maxPassengers === 0}>
+            {Array.from({ length: maxPassengers }, (_, i) => i + 1).map((n) => (
+              <option key={n} value={n}>{n}</option>
+            ))}
           </select>
         </div>
         <div style={{ padding: "10px 0", color: "var(--text-muted)", fontSize: "0.9rem" }}>
@@ -114,7 +134,9 @@ function TransportBookingModal({ option, onClose }) {
         </div>
         <div className="booking__actions">
           <button type="button" className="btn btn--ghost" onClick={onClose}>Cancel</button>
-          <button className="btn btn--primary" type="submit" disabled={busy}>{busy ? "Booking…" : "Confirm Booking"}</button>
+          <button className="btn btn--primary" type="submit" disabled={busy || maxPassengers === 0}>
+            {busy ? "Booking…" : "Confirm Booking"}
+          </button>
         </div>
       </form>
     </Modal>
@@ -272,7 +294,13 @@ export default function BookPage() {
         </div>
       </div>
 
-      {bookOption && <TransportBookingModal option={bookOption} onClose={() => setBookOption(null)} />}
+      {bookOption && (
+        <TransportBookingModal
+          option={bookOption}
+          onClose={() => setBookOption(null)}
+          onRefresh={() => fetchTransport({ type: activeTab, fromQuery: from, toQuery: to })}
+        />
+      )}
     </section>
   );
 }

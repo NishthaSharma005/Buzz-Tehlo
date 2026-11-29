@@ -15,7 +15,11 @@ export default function SpecialDealsPage() {
   }, []);
 
   const handleBook = (deal) => {
-    navigate(`/hotels?q=${encodeURIComponent(deal.destination || "")}&dealId=${deal._id}`);
+    const searchQuery =
+      deal.destinationRef?.name ||
+      deal.destination?.split(",")[0]?.trim() ||
+      "";
+    navigate(`/hotels?q=${encodeURIComponent(searchQuery)}&dealId=${deal._id}`);
   };
 
   return (

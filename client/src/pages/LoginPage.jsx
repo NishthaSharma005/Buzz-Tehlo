@@ -62,7 +62,7 @@ export default function LoginPage() {
             required
           />
 
-          <button className="btn auth-form__submit" type="submit" disabled={busy}>
+          <button className="btn btn--primary auth-form__submit" type="submit" disabled={busy}>
             {busy ? "Signing in…" : "Sign In"}
           </button>
         </form>
